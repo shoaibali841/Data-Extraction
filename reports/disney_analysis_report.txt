@@ -1,0 +1,26 @@
+============================================================
+Disney Cruise Line - Analytical Questions Report
+============================================================
+Source Dataset: D:\relu-data-extraction\data\processed\disney_results.csv
+Total Unique Cruise Itinerary Records: 150
+Total Booking / Sailing Dates Across All Cruises: 860
+
+--- Answers to Challenge Questions ---
+1. Total cruises with Pacific as a destination: 2 (representing 5 sailing dates)
+2. Total cruises: 150 unique cruise itineraries (860 total booking dates)
+3. Total holiday cruises: 58 (Very Merrytime: 37, Halloween on the High Seas: 21; representing 158 sailing dates)
+4. Cruises offering more than 2 dates for booking (booking_dates_count > 2): 58 (representing 744 sailing dates)
+5. Cruises departing from Miami or London: 0 combined (Miami: 0, London: 0)
+
+--- Calculation Methodology & Matching Rules ---
+- Q1 (Pacific Destination): Case-insensitive substring check for 'pacific' in `destination_itinerary` or `sailing_locations`. Matched itineraries: 4-Night Pacific Coast Cruise from San Diego ending in Vancouver, 4-Night Pacific Coast Cruise from Vancouver ending in San Diego. Unrelated itineraries (e.g., Baja, Mexican Riviera, Alaskan, Panama Canal) that do not specify Pacific in those fields are excluded.
+- Q2 (Total Cruises): Count of distinct `cruise_details_url` itinerary records in `disney_results.csv`, reported separately from the sum of `booking_dates_count`.
+- Q3 (Holiday Cruises): Case-insensitive regex match for explicit holiday branding (`merrytime|halloween|holiday|christmas|thanksgiving|new[ _-]*year`) across `cruise_title`, `product_id`, `cruise_details_url`, and `special_offers`. Non-holiday character themes (Marvel/Pixar) and unbranded sailings occurring in holiday months are excluded.
+- Q4 (More Than 2 Booking Dates): Numeric filter `booking_dates_count > 2` over unique cruise itinerary records.
+- Q5 (Miami & London Departures): Case-insensitive word-boundary match (`\bmiami\b`, `\blondon\b`) on `departure_port`.
+
+--- Assumptions & Limitations ---
+- Catalog Scope: Reflects the 30 API pages (150 unique itinerary cards, 860 sailing dates) live on disneycruise.disney.go.com/en-in/ at extraction time.
+- Holiday Branding: Card titles (`cruise_title`) omit seasonal event names on the listing page, so `product_id` and `cruise_details_url` are essential to detect Disney's Very Merrytime and Halloween on the High Seas holiday cruises.
+- Departure Ports: Disney Cruise Line lists Fort Lauderdale and Southampton rather than Miami or London on the inspected catalog; nearby ports are not substituted.
+============================================================

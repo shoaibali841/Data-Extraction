@@ -1,0 +1,1 @@
+"""FastAPI bonus dashboard package."""

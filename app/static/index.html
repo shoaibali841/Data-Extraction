@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relu Data Explorer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033; --muted: #687386; --line: #e4e9f0;
+      --surface: #ffffff; --canvas: #f5f7fb; --accent: #176b55;
+      --accent-soft: #e8f5ef; --navy: #172b4d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 30px 26px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
+      color: white; background: var(--accent); font-weight: 800; font-size: 18px; }
+    h1 { font-size: 23px; margin: 0; letter-spacing: -.5px; }
+    .sub { color: var(--muted); margin-top: 2px; }
+    .live { color: var(--accent); background: var(--accent-soft); border-radius: 99px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
+    .stat { padding: 18px 20px; }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -.7px; margin-top: 5px; }
+    .panel { overflow: hidden; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 18px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .tabs { display: flex; gap: 7px; }
+    .tab { border: 1px solid var(--line); background: white; color: var(--muted);
+      border-radius: 9px; padding: 9px 13px; font: inherit; font-weight: 700; cursor: pointer; }
+    .tab.active { color: var(--accent); border-color: #9bcbb7; background: var(--accent-soft); }
+    .search-wrap { min-width: min(100%, 320px); flex: 0 1 390px; }
+    input { width: 100%; border: 1px solid var(--line); background: white; border-radius: 9px;
+      padding: 10px 12px; color: var(--ink); font: inherit; outline: none; }
+    input:focus { border-color: #78b99e; box-shadow: 0 0 0 3px #176b5514; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th { background: #fafbfd; color: var(--muted); text-align: left; font-size: 11px;
+      text-transform: uppercase; letter-spacing: .055em; padding: 12px 15px; white-space: nowrap; }
+    td { border-top: 1px solid var(--line); padding: 13px 15px; vertical-align: top; max-width: 300px; }
+    td.primary { font-weight: 700; min-width: 190px; }
+    .truncate { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .muted { color: var(--muted); }
+    .link { color: var(--accent); text-decoration: none; font-weight: 650; }
+    .view { border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; background: white;
+      color: var(--navy); cursor: pointer; font: inherit; font-size: 12px; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 20px; border-top: 1px solid var(--line); color: var(--muted); flex-wrap: wrap; }
+    .pager { display: flex; gap: 8px; align-items: center; }
+    .pager button { border: 1px solid var(--line); border-radius: 8px; background: white;
+      padding: 7px 11px; cursor: pointer; color: var(--ink); }
+    .pager button:disabled { opacity: .4; cursor: not-allowed; }
+    .state { padding: 42px 20px; text-align: center; color: var(--muted); }
+    dialog { border: 0; border-radius: 15px; width: min(720px, calc(100% - 28px)); max-height: 82vh;
+      padding: 0; box-shadow: 0 24px 80px #10182835; }
+    dialog::backdrop { background: #10182875; }
+    .dialog-head { display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px;
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; background: white; }
+    .dialog-head h2 { margin: 0; font-size: 17px; }
+    .close { border: 0; background: transparent; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .details { padding: 12px 20px 20px; }
+    .detail-row { display: grid; grid-template-columns: 180px 1fr; gap: 14px; padding: 10px 0;
+      border-bottom: 1px solid var(--line); }
+    .detail-key { color: var(--muted); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+    .detail-value { overflow-wrap: anywhere; white-space: pre-wrap; }
+    @media (max-width: 700px) {
+      .shell { padding: 20px 13px 35px; } header { align-items: flex-start; }
+      h1 { font-size: 19px; } .stats { grid-template-columns: 1fr; gap: 9px; }
+      .stat { padding: 13px 16px; } .stat-value { font-size: 23px; }
+      .toolbar { padding: 14px; } .search-wrap { flex-basis: 100%; }
+      .detail-row { grid-template-columns: 1fr; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <h1>Relu Data Explorer</h1>
+          <div class="sub">Scraped datasets · Supabase PostgreSQL</div>
+        </div>
+      </div>
+      <div class="live">● LIVE DATABASE</div>
+    </header>
+
+    <section class="stats" aria-label="Dataset summary">
+      <article class="stat"><div class="stat-label">DISNEY CRUISES</div><div class="stat-value" id="disney-count">—</div></article>
+      <article class="stat"><div class="stat-label">INGREDIENTS COMPANIES</div><div class="stat-value" id="ingredients-count">—</div></article>
+      <article class="stat"><div class="stat-label">TOTAL RECORDS</div><div class="stat-value" id="total-count">—</div></article>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-dataset="disney" role="tab" aria-selected="true">Disney Cruises</button>
+          <button class="tab" data-dataset="ingredients" role="tab" aria-selected="false">Ingredients Companies</button>
+        </div>
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search cruises, destinations, companies..." autocomplete="off">
+        </div>
+      </div>
+      <div id="table-container" class="table-wrap">
+        <div class="state">Loading records…</div>
+      </div>
+      <div class="footer">
+        <div id="record-summary">Loading…</div>
+        <div class="pager">
+          <button id="previous" disabled>← Previous</button>
+          <span id="page-label">Page 1</span>
+          <button id="next" disabled>Next →</button>
+        </div>
+      </div>
+    </section>
+    <p class="sub" style="font-size:12px;margin:14px 3px 0">
+      Read-only public view. Data is served through a FastAPI backend with Supabase Row Level Security.
+    </p>
+  </main>
+
+  <dialog id="record-dialog">
+    <div class="dialog-head"><h2 id="dialog-title">Record details</h2><button class="close" id="dialog-close" aria-label="Close">×</button></div>
+    <div class="details" id="dialog-content"></div>
+  </dialog>
+
+  <script>
+    const PAGE_SIZE = 10;
+    let dataset = "disney";
+    let offset = 0;
+    let total = 0;
+    let searchTimer = null;
+    const $ = (id) => document.getElementById(id);
+
+    const columns = {
+      disney: [
+        ["cruise_title", "Cruise"], ["cruise_duration", "Duration"],
+        ["destination_itinerary", "Destination"], ["departure_port", "Departure port"],
+        ["ships", "Ship"], ["starting_price", "Starting price"],
+        ["booking_dates_count", "Sailing dates"]
+      ],
+      ingredients: [
+        ["company_name", "Company"], ["primary_business_activity", "Business activity"],
+        ["sales_markets", "Sales markets"], ["categories", "Categories"],
+        ["email", "Email"], ["extraction_status", "Profile status"]
+      ]
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+    function display(value) {
+      if (value === null || value === undefined || value === "") return "—";
+      return String(value);
+    }
+
+    async function loadSummary() {
+      try {
+        const response = await fetch("/api/summary");
+        if (!response.ok) throw new Error((await response.json()).detail || "Summary unavailable");
+        const data = await response.json();
+        $("disney-count").textContent = Number(data.disney_cruises).toLocaleString();
+        $("ingredients-count").textContent = Number(data.ingredients_companies).toLocaleString();
+        $("total-count").textContent = Number(data.total_records).toLocaleString();
+      } catch (error) {
+        $("disney-count").textContent = "—";
+        $("ingredients-count").textContent = "—";
+        $("total-count").textContent = "—";
+        console.error(error);
+      }
+    }
+
+    async function loadData() {
+      $("table-container").innerHTML = '<div class="state">Loading records…</div>';
+      const params = new URLSearchParams({ limit: PAGE_SIZE, offset });
+      if ($("search").value.trim()) params.set("search", $("search").value.trim());
+      try {
+        const response = await fetch(`/api/data/${dataset}?${params}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.detail || "Could not load records");
+        total = payload.total;
+        renderTable(payload.data);
+        const first = total === 0 ? 0 : offset + 1;
+        const last = Math.min(offset + payload.data.length, total);
+        $("record-summary").textContent = `Showing ${first}–${last} of ${total.toLocaleString()} records`;
+        $("page-label").textContent = `Page ${Math.floor(offset / PAGE_SIZE) + 1}`;
+        $("previous").disabled = offset <= 0;
+        $("next").disabled = offset + PAGE_SIZE >= total;
+      } catch (error) {
+        $("table-container").innerHTML = `<div class="state">${escapeHtml(error.message)}</div>`;
+        $("record-summary").textContent = "Unable to load records";
+        $("previous").disabled = true;
+        $("next").disabled = true;
+      }
+    }
+
+    function renderTable(rows) {
+      if (!rows.length) {
+        $("table-container").innerHTML = '<div class="state">No records found. Try another search.</div>';
+        return;
+      }
+      const selected = columns[dataset];
+      const header = selected.map(([, label]) => `<th>${escapeHtml(label)}</th>`).join("");
+      const body = rows.map((row, index) => {
+        const cells = selected.map(([key], cellIndex) => {
+          let value = display(row[key]);
+          if (key === "company_name" && row.website) {
+            const website = String(row.website).split(";")[0].trim();
+            if (/^https?:\/\//i.test(website)) {
+              value = `<a class="link" href="${escapeHtml(website)}" target="_blank" rel="noopener">${escapeHtml(value)}</a>`;
+            } else value = escapeHtml(value);
+          } else value = escapeHtml(value);
+          return `<td class="${cellIndex === 0 ? "primary" : ""}"><span class="truncate" title="${escapeHtml(display(row[key]))}">${value}</span></td>`;
+        }).join("");
+        return `<tr>${cells}<td><button class="view" data-row="${index}">Details</button></td></tr>`;
+      }).join("");
+      $("table-container").innerHTML = `<table><thead><tr>${header}<th>Record</th></tr></thead><tbody>${body}</tbody></table>`;
+      $("table-container").querySelectorAll("[data-row]").forEach(button => {
+        button.addEventListener("click", () => openDetails(rows[Number(button.dataset.row)]));
+      });
+    }
+
+    function openDetails(row) {
+      const title = row.cruise_title || row.company_name || "Record details";
+      $("dialog-title").textContent = title;
+      $("dialog-content").innerHTML = Object.entries(row).map(([key, value]) =>
+        `<div class="detail-row"><div class="detail-key">${escapeHtml(key.replaceAll("_", " "))}</div><div class="detail-value">${escapeHtml(display(value))}</div></div>`
+      ).join("");
+      $("record-dialog").showModal();
+    }
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        dataset = button.dataset.dataset;
+        offset = 0;
+        document.querySelectorAll(".tab").forEach(tab => {
+          const active = tab === button;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        loadData();
+      });
+    });
+    $("search").addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { offset = 0; loadData(); }, 350);
+    });
+    $("previous").addEventListener("click", () => { offset = Math.max(0, offset - PAGE_SIZE); loadData(); });
+    $("next").addEventListener("click", () => { if (offset + PAGE_SIZE < total) { offset += PAGE_SIZE; loadData(); } });
+    $("dialog-close").addEventListener("click", () => $("record-dialog").close());
+    $("record-dialog").addEventListener("click", event => {
+      if (event.target === $("record-dialog")) $("record-dialog").close();
+    });
+
+    loadSummary();
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+============================================================
+Ingredients Network - Analytical Questions Report
+============================================================
+Company Dataset Source  : D:\relu-data-extraction\submission\data\processed\ingredients_results.csv (243 distinct company URLs)
+Website Metadata Source : D:\relu-data-extraction\submission\data\raw\ingredients_search_metadata.json
+Website Search Endpoint : https://www.ingredientsnetwork.com/live/search/search46json.jsp?site=47&searchtype=all&companyid=-1&categoryid=-1&types=all
+Homepage Banner Context : Over 62,000 products from more than 5,000 suppliers
+
+--- Answers to Challenge Questions ---
+1. Total ingredients: 2546 (distinct product listings under Ingredients facet; 2741 incl. 195 companies)
+2. Total finished products: 862 (distinct product listings under Finished Products facet; 1056 incl. 194 companies)
+3. Companies with herbs and spices: 24 distinct companies (website facet cross-check: 24)
+4. Companies with physical delivery formats: 62 distinct companies (website facet cross-check: 62)
+5. Companies in Cognitive & Mental Health: 62 distinct companies (website facet cross-check: 62)
+
+--- Methodology, Sources & Evidence ---
+- Index Breakdown (search46json.jsp): 4244 total indexed items = 4001 Type=Products + 243 Type=Suppliers.
+- Q1 (Total Ingredients): Union across all 529 category/subcategory bits in the 'Ingredients' facet tree filtered to type=='product' (2546 distinct product records; avoids double-counting multi-category items and excludes 195 company profiles).
+- Q2 (Total Finished Products): Union across all 33 category/subcategory bits in the 'Finished Products' facet tree filtered to type=='product' (862 distinct product records; excludes 194 company profiles; 184 products overlap both Ingredients and Finished Products, and 777 products carry only Health & Wellness / Delivery Formats / Operations / no category tags).
+- Q3 (Herbs & Spices): Exact case-insensitive category/subcategory token match on `categories` column for 'Herbs, Spices', 'Herbs', or 'Spices' deduplicated by canonical `company_url` (excludes description-only mentions). Examples: Sabinsa Europe GmbH, Essentia Protein Solutions (BHJ A/S), ROQUETTE, Foodology by Univar Solutions, J.Rettenmaier & Sons, JRS
+- Q4 (Physical Delivery Formats): Exact case-insensitive category/subcategory token match on `categories` column for parent 'Physical Formats' (under Delivery Formats) or its 17 child physical format labels (excludes 'Dosage Formats' such as Capsules/Liquids/Powders) deduplicated by canonical `company_url`. Examples: Bunge, Sabinsa Europe GmbH, Cosun Ingredients, Essentia Protein Solutions (BHJ A/S), PB Leiner
+- Q5 (Cognitive & Mental Health): Exact case-insensitive category/subcategory token match on `categories` column for 'Cognitive & Mental Health' (under Health & Wellness) deduplicated by canonical `company_url` (excludes description-only mentions). Examples: PharmaLinea Ltd, ROELMI HPC, Sabinsa Europe GmbH, Cosun Ingredients, Nektium
+
+--- Limitations ---
+- Search Index Cap vs Marketing Claim: While homepage copy states 'Over 62,000 products from more than 5,000 suppliers', the public search46json.jsp endpoint accessed via the homepage search exposes 4,001 Type=Products records and 243 Type=Suppliers records.
+- Minimal Supplier Profiles: 19 supplier records in ingredients_results.csv have empty `categories` because their profiles omit category affiliations on the live website.
+============================================================

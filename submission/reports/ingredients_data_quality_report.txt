@@ -1,0 +1,40 @@
+============================================================
+Ingredients Network - Data Cleaning & Quality Report
+============================================================
+Raw Input File          : D:\relu-data-extraction\submission\data\raw\ingredients_raw.csv
+Processed Output File   : D:\relu-data-extraction\submission\data\processed\ingredients_results.csv
+Validation Status       : PASSED
+
+--- Record Counts ---
+Input record count      : 243
+Output record count     : 243
+Complete records        : 91
+Partial records         : 152
+Invalid records         : 0
+Duplicate records (in)  : 0
+Duplicate URLs (out)    : 0
+
+--- Missing Values Per Field (10 Mandatory Fields) ---
+- company_name: 0
+- company_description: 6
+- sales_markets: 79
+- primary_business_activity: 53
+- categories: 19
+- events: 3
+- address: 0
+- email: 50
+- telephone: 99
+- website: 55
+
+--- Email Validation Failures (0) ---
+- None
+
+--- Website Validation Failures (1) ---
+- Tiba Starch & Glucose Manufacturing Co. (https://www.ingredientsnetwork.com/tiba-starch-glucose-manufacturing-co-comp268012.html): 'https://www.tiba-egy.com // www.tiba-trade.com' [invalid or multi-URL website format]
+
+--- Replacement-Character (\ufffd) Occurrences (1) ---
+- ARMOR PROTEINES (https://www.ingredientsnetwork.com/armor-proteines-comp249762.html) | field=address | count=1 | value='19 bis rue de la lib�ration, 35460, St. Brice En Cogles, France'
+
+--- Records Excluded (0) ---
+- None (all unique source records preserved cleanly)
+============================================================

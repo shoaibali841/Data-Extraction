@@ -1,0 +1,8 @@
+
+playwright
+beautifulsoup4
+pandas
+requests
+lxml
+python-dotenv
+tqdm

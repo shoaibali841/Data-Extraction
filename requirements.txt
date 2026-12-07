@@ -1,0 +1,11 @@
+
+playwright
+beautifulsoup4
+pandas
+requests
+lxml
+python-dotenv
+tqdm
+fastapi
+uvicorn[standard]
+httpx
